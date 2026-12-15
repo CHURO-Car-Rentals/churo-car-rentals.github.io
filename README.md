@@ -26,6 +26,7 @@ Edit **`js/data.js`**. It is the single source of truth for the tiles, the calcu
 - `interior`: interior colour (optional). The chat assistant uses it to tell similar cars apart (the two white 2016 Sorento SX: beige vs black).
 - Rent-to-Own insurance: `rto.churoInsuranceWeekly` ($60/week) or `rto.ownInsuranceMonthly` ($97/month of liability coverage when the customer uses their own policy).
 - `photos`: up to 3 images per car (`assets/cars/<id>-1..3.jpg`, 1200×900). Strip location data before adding phone photos.
+- **Never delete a car's photos**, even after it's sold or retired. The CHURO Portal shows them on its Fleet and Money pages, where the car's history is kept for taxes. Removing a car from `data.js` is enough to take it off the website.
 - `rto.apr` / `rto.maxMonths`: the Rent-to-Own terms.
 
 Never put customer names, VINs or other private details in this file. Everything in it is public.
