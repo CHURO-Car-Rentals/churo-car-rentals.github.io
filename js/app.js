@@ -335,7 +335,7 @@
     ["Is there a credit check for Rent-to-Own?", "No credit check. Instead, every Rent-to-Own starts with a one-week rental. It shows you can make payments on time, and lets you get a feel for the car before committing. Anything you notice that needs fixing that week, tell us and we'll fix it before signing."],
     ["What insurance do I need for Rent-to-Own?", P.rtoInsurance],
     ["Can I drive for Uber, Lyft or DoorDash?", P.rideshare],
-    ["Can I pay monthly?", "No. Rent-to-Own payments are weekly or every two weeks. Weekly payments can be as low as $175 depending on the car."],
+    ["Can I pay monthly?", `No. Rent-to-Own payments are weekly or every two weeks, from $${C.lowestWeekly()} a week depending on the car.`],
     ["Who handles maintenance?", P.maintenance],
     ["Can I buy a car outright?", P.cash],
     ["Do you rent by the week?", P.rentals],

@@ -60,9 +60,18 @@ window.CHURO = {
     {
       id: "sorento-2016-sx", year: 2016, make: "Kia", model: "Sorento", trim: "SX", color: "White",
       type: "SUV", seats: 7, daily: 145, weekly: 550, value: 15991, down: 1200, status: "available",
-      features: ["Top SX trim", "Panoramic sunroof", "Leather seats", "Memory seating", "Auto-folding mirrors", "Power liftgate", "Apple CarPlay"],
+      interior: "Beige",
+      features: ["Top SX trim", "Panoramic sunroof", "Beige leather seats", "Memory seating", "Auto-folding mirrors", "Power liftgate", "Apple CarPlay"],
       photos: ["assets/cars/sorento-2016-sx-1.jpg", "assets/cars/sorento-2016-sx-2.jpg", "assets/cars/sorento-2016-sx-3.jpg"],
-      blurb: "Kia's top trim for 2016, with blacked-out wheels and a third row for the whole crew.",
+      blurb: "Kia's top trim for 2016, with blacked-out wheels, light beige leather and a third row for the whole crew.",
+    },
+    {
+      id: "sorento-2016-sx-awd", year: 2016, make: "Kia", model: "Sorento", trim: "SX AWD", color: "White",
+      type: "SUV", seats: 7, daily: 145, weekly: 550, value: 15991, down: 1200, status: "available",
+      interior: "Black",
+      features: ["Top SX trim", "All-wheel drive", "Black leather seats", "Panoramic sunroof", "Memory seating", "Power liftgate", "Apple CarPlay"],
+      photos: ["assets/cars/sorento-2016-sx-awd-1.jpg", "assets/cars/sorento-2016-sx-awd-2.jpg", "assets/cars/sorento-2016-sx-awd-3.jpg"],
+      blurb: "Kia's top SX trim with all-wheel drive, sleek black leather and a panoramic sunroof. Freshly detailed, with room for seven.",
     },
     {
       id: "sorento-2018-lx", year: 2018, make: "Kia", model: "Sorento", trim: "LX", color: "Black",
@@ -91,13 +100,6 @@ window.CHURO = {
       features: ["Apple CarPlay"],
       photos: ["assets/cars/optima-2019-lx-grey-1.jpg", "assets/cars/optima-2019-lx-grey-2.jpg", "assets/cars/optima-2019-lx-grey-3.jpg"],
       blurb: "Clean, modern and comfortable — ideal for commuters, gig drivers and professionals.",
-    },
-    {
-      id: "sentra-2013-sv", year: 2013, make: "Nissan", model: "Sentra", trim: "SV", color: "Gray",
-      type: "Sedan", seats: 5, daily: 80, weekly: [289, 300], value: 5700, down: 600, status: "available", minWeekly: 175,
-      features: ["Apple CarPlay", "Best on gas in our fleet"],
-      photos: ["assets/cars/sentra-2013-sv-1.jpg", "assets/cars/sentra-2013-sv-2.jpg", "assets/cars/sentra-2013-sv-3.jpg"],
-      blurb: "Compact, efficient and budget-friendly. Our lowest weekly rate and lowest down payment.",
     },
 
     // ---- Coming soon
@@ -155,7 +157,7 @@ window.CHURO = {
     issues: "If anything goes wrong during your rental, contact us right away and we'll resolve it as quickly as possible.",
     assessment: "Before your first rental, every renter completes a short online assessment (about 8 minutes, 20 real-life situations). It confirms you understand our requirements and the rental agreement. You need 95% to be approved, and you'll get a results PDF to send us.",
     turo: "Yes. You can also book our cars on Turo, where you'll find our 501+ trips and 4.9-star reviews. Booking directly here works too, and it notifies us right away.",
-    carplay: "Every Kia and Nissan in our fleet has Apple CarPlay, except the 2014 Kia Optima LX.",
+    carplay: "Every Kia in our fleet has Apple CarPlay, except the 2014 Kia Optima LX.",
     rideshare: "Only with our written approval. Driving for Uber, Lyft, DoorDash or any other gig or delivery app requires our explicit written authorization first, on rentals and on Rent-to-Own. Ask us before you start. Illegal use is never allowed.",
     cleanliness: "Every car is cleaned and sanitized before each rental and fully inspected for defects. We take pre- and post-trip photos every time, so there's clear documentation when the car comes back.",
     cash: "Buy outright with cash: bring the full amount in cash, we sign the clean title over to you, and you take it to the DMV for your registration and license plate.",
@@ -232,6 +234,8 @@ window.CHURO = {
   const amortize = (principal, apr, perYear, n) => { const r = apr / perYear; return r ? (principal * r) / (1 - Math.pow(1 + r, -n)) : principal / n; };
   const periodsFor = (months, perYear) => Math.max(1, Math.round((months * perYear) / 12));
   C.minWeekly = (c) => c.minWeekly || C.rto.minWeeklyDefault;
+  // lowest weekly Rent-to-Own payment among the cars offered now (answers "how low can payments go?")
+  C.lowestWeekly = () => Math.min(...C.fleet.filter((c) => c.status === "available").map(C.minWeekly));
 
   /** Longest term (≤ 12 months) whose weekly car payment still meets the car's minimum. */
   C.rtoMaxMonths = (c) => {

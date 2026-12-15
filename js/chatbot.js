@@ -89,7 +89,8 @@ FACTS
 - To rent: valid Florida driver's license + 2 different recent proofs of address in your name (utility bill, paystub, bank statement). Insurance card optional. Age 21+.
 - Daily rental deposit: $200 with 2 proofs of address, otherwise up to $1,000 depending on the car; refunded minus tolls, citations, fees.
 - Payment: cash, Apple Pay, Venmo, Chime or Zelle. Do not mention or offer card payments.
-- Apple CarPlay: every Kia and Nissan has it except the 2014 Kia Optima LX. Best on gas: the 2013 Nissan Sentra SV, hands down.
+- Apple CarPlay: every Kia has it except the 2014 Kia Optima LX. Best on gas: our sedans.
+- There are two white 2016 Kia Sorento SX: the SX AWD has all-wheel drive and black leather; the SX has beige leather. Ask which one if it's unclear.
 - Pick-up and return in Sarasota, FL 34234 (round trip). Delivery within 15 miles of 34234 costs $140.
 - Drive anywhere in Florida; cars are GPS-tracked and NOT allowed outside Florida. 200 miles per day included.
 - Cars are cleaned, sanitized and fully inspected before every rental; pre- and post-trip photos are taken each time.
@@ -113,9 +114,14 @@ RULES
       if (new RegExp(`\\b${c.model.toLowerCase()}\\b`).test(t)) { s += 3; model = true; }
       if ((c.model === "Sentra" && /nissan/.test(t)) || (c.make === "Tesla" && /tesla|\bev\b|electric/.test(t))) { s += 3; model = true; }
       if (new RegExp(`\\b(${c.year}|'?${String(c.year).slice(2)})\\b`).test(t)) s += 3;
-      if (new RegExp(`\\b${c.trim.toLowerCase()}\\b`).test(t)) s += 1;
+      for (const w of c.trim.toLowerCase().split(/\s+/).filter(Boolean)) if (new RegExp(`\\b${w}\\b`).test(t)) s += 1;   // "SX AWD" → sx, awd
+      if (/all[- ]wheel|\bawd\b|4x4|four[- ]wheel/.test(t) && (/\bawd\b/i.test(c.trim) || (c.features || []).some((f) => /all-wheel/i.test(f)))) s += 2;
+      // "black interior" / "beige leather" is about the inside, not the paint
+      const inside = t.match(/\b(black|beige|tan|cream|gray|grey)\s+(interior|leather|seats?|inside)\b/);
+      if (inside && c.interior) { const want = { tan: "beige", cream: "beige", grey: "gray" }[inside[1]] || inside[1]; if (want === c.interior.toLowerCase()) s += 2; }
+      const outside = inside ? t.replace(inside[0], " ") : t;
       const col = c.color.toLowerCase();
-      if (COLORS.some((k) => t.includes(k) && (col.includes(k) || (k === "grey" && col.includes("gray")) || (k === "gray" && col.includes("grey"))))) s += 2;
+      if (COLORS.some((k) => outside.includes(k) && (col.includes(k) || (k === "grey" && col.includes("gray")) || (k === "gray" && col.includes("grey"))))) s += 2;
       return { c, s, model };
     }).filter((x) => x.model);
     if (!scored.length) return { cars: [], exact: false };
@@ -133,7 +139,9 @@ RULES
     { id: "efficient", re: /good on gas|best on gas|gas mileage|fuel[- ]?(efficien|econom)|\bmpg\b|economical|efficient|save (on )?gas|gas saver|hybrid|less gas|least gas|lowest gas|cheapest (on|for) gas|uses? (the )?least|gas guzzl\w*|easy on gas/ },
     { id: "sunroof", re: /sun ?roof|moon ?roof|panoramic/ },
   ];
-  const NOT_CARRIED = /\b(bmw|mercedes|benz|audi|lexus|porsche|ferrari|lamborghini|jeep|ford|chevy|chevrolet|dodge|toyota|honda|hyundai|mazda|subaru|volkswagen|vw|cadillac|infiniti|acura|range rover|land rover|gmc|chrysler|lincoln|volvo|genesis|mini cooper|camry|corolla|civic|accord|altima|wrangler|f-?150|tahoe|suburban|explorer|escalade|mustang|camaro|corvette|challenger|charger)\b/;
+  const NOT_CARRIED = /\b(bmw|mercedes|benz|audi|lexus|porsche|ferrari|lamborghini|jeep|ford|chevy|chevrolet|dodge|toyota|honda|hyundai|mazda|subaru|volkswagen|vw|cadillac|infiniti|acura|range rover|land rover|gmc|chrysler|lincoln|volvo|genesis|mini cooper|camry|corolla|civic|accord|altima|nissan|sentra|wrangler|f-?150|tahoe|suburban|explorer|escalade|mustang|camaro|corvette|challenger|charger)\b/;
+  // a brand or model in the fleet is never "not carried" (so adding a Nissan back just works)
+  const inFleet = (b) => C.fleet.some((c) => [c.make, c.model].some((x) => x.toLowerCase() === b.toLowerCase()));
   const BRAND_NAMES = { bmw: "BMW", vw: "VW", gmc: "GMC", benz: "Mercedes", "f-150": "F-150", f150: "F-150", chevy: "Chevy" };
   const brandName = (b) => BRAND_NAMES[b] || b.replace(/\b\w/g, (m) => m.toUpperCase());
   const FEATURE_NAMES = { "apple carplay": "Apple CarPlay", carplay: "Apple CarPlay", "android auto": "Android Auto", awd: "all-wheel drive", "4wd": "four-wheel drive", usb: "USB ports", aux: "an AUX input" };
@@ -147,8 +155,10 @@ RULES
     e.cars = m0.cars; e.exact = m0.exact;
     if (!e.cars.length && ctx.candidates) {
       // follow-up like "the grey one" / "the 2019" after we asked "which one?"
-      const pickd = ctx.candidates.map(C.byId).filter((c) =>
-        t.includes(String(c.year)) || COLORS.some((k) => t.includes(k) && c.color.toLowerCase().replace("grey", "gray").includes(k.replace("grey", "gray"))));
+      const inner = t.match(/\b(black|beige|tan|cream|gray|grey)\s+(interior|leather|seats?|inside)\b/);
+      const pickd = ctx.candidates.map(C.byId).filter((c) => inner && c.interior
+        ? ({ tan: "beige", cream: "beige", grey: "gray" }[inner[1]] || inner[1]) === c.interior.toLowerCase()
+        : t.includes(String(c.year)) || COLORS.some((k) => t.includes(k) && c.color.toLowerCase().replace("grey", "gray").includes(k.replace("grey", "gray"))));
       if (pickd.length === 1) e.cars = [pickd[0].id];
     }
 
@@ -168,9 +178,11 @@ RULES
     if ((m = t.match(/(?:under|below|less than|max(?:imum)?|budget(?: of| is)?|up to|afford)\s*\$?\s*(\d{2,5})/))) e.budget = +m[1];
     e.cheap = /cheap|cheapest|lowest|budget|afford|least expensive|inexpensive/.test(t);
     e.wish = WISHES.find((w) => w.re.test(t))?.id || null;
-    e.brands = [...new Set((t.match(new RegExp(NOT_CARRIED.source, "g")) || []).map(brandName))];
+    e.brands = [...new Set((t.match(new RegExp(NOT_CARRIED.source, "g")) || []).map(brandName))].filter((b) => !inFleet(b));
     e.brand = e.brands[0] || null;
-    e.feature = (t.match(FEATURE_Q) || [])[0] || null;
+    // "AWD" inside a car's name ("Sorento SX AWD") names the car; it isn't the question
+    const named = C.fleet.filter((c) => /\s/.test(c.trim)).reduce((s, c) => s.replace(new RegExp(`\\b${c.trim.toLowerCase()}\\b`, "g"), " "), t);
+    e.feature = (named.match(FEATURE_Q) || [])[0] || null;
 
     const scored = INTENTS.map((it) => ({ it, score: it.kw.reduce((s, r) => s + (r.test(t) ? 1 : 0), 0) }))
       .filter((x) => x.score > 0)
@@ -294,18 +306,22 @@ RULES
     const sporty = /porsche|ferrari|lamborghini|corvette|camaro|mustang|challenger|charger/i.test(e.brand);
     if (sporty) { const r = wishReply({ ...e, wish: "sports" }); r.text = r.text.replace("We don't have sports cars or convertibles.", `We don't have a ${list} or other sports cars.`); return r; }
     const cars = best((c) => (truckish ? c.type === "SUV" : true)).slice(0, 3);
-    return { text: `We don't carry ${list}. Our fleet is **Kia and Nissan**${soonCars().length ? ` (plus a **Tesla** coming soon)` : ""}. ${truckish ? "If you like the space and height of an SUV, these are a great fit:" : "Here's what we'd suggest instead:"}\n${listCars(cars)}`, cars, chips: ["What cars are available?", "Need a 7-seater SUV"] };
+    const makes = [...new Set(availCars().map((c) => c.make))], soonMakes = [...new Set(soonCars().map((c) => c.make))].filter((m) => !makes.includes(m));
+    return { text: `We don't carry ${list}. Our fleet is **${makes.join(" and ")}**${soonMakes.length ? ` (plus a **${soonMakes.join(" and ")}** coming soon)` : ""}. ${truckish ? "If you like the space and height of an SUV, these are a great fit:" : "Here's what we'd suggest instead:"}\n${listCars(cars)}`, cars, chips: ["What cars are available?", "Need a 7-seater SUV"] };
   }
 
   function featureReply(e, car) {
-    if (/carplay/.test(e.feature)) { // every Kia and Nissan except the 2014 Optima LX
+    if (/carplay/.test(e.feature)) { // every Kia except the 2014 Optima LX
       const has = car && (car.features || []).some((f) => /carplay/i.test(f));
       return { text: has ? `Yes! ✅ The **${C.carName(car)}** has **Apple CarPlay**.`
-        : car && car.carplay === false ? `The **${C.carName(car)}** doesn't have Apple CarPlay. Every other Kia and Nissan in our fleet does.`
+        : car && car.carplay === false ? `The **${C.carName(car)}** doesn't have Apple CarPlay. Every other Kia in our fleet does.`
         : car ? `Almost all of our cars have **Apple CarPlay**. [💬 WhatsApp us](#wa) and we'll confirm it for the **${C.carName(car)}**.`
         : `${P.carplay.replace("Apple CarPlay", "**Apple CarPlay**")} [💬 WhatsApp us](#wa) to check.`, cars: car ? [car] : null };
     }
     const f = (FEATURE_NAMES[e.feature] || e.feature).replace(/\bautomatic\b/, "an automatic transmission").replace(/^(manual|stick shift).*/, "a manual transmission");
+    // listed in the car's features: that's verified, so say yes
+    const listed = car && (car.features || []).find((x) => (/all[- ]wheel|awd/.test(e.feature) && /all-wheel/i.test(x)) || x.toLowerCase().includes(f.replace(/^an? /, "").toLowerCase()));
+    if (listed) return { text: `Yes! ✅ The **${C.carName(car)}** has **${listed.toLowerCase()}**.${car.features.length > 1 ? `\n\nAlso: ${car.features.filter((x) => x !== listed).join(", ")}.` : ""}`, cars: [car] };
     const known = car && car.features ? `\n\nWhat I can confirm for the **${C.carName(car)}**: ${car.features.join(", ")}.` : "";
     return { text: `Good question. I don't have verified details about **${f}** ${car ? `on the **${C.carName(car)}**` : "for each car"}, and I'd rather not guess.${known}\n\n[💬 WhatsApp us](#wa) and we'll confirm it for you right away.`, cars: car ? [car] : null };
   }
@@ -335,7 +351,7 @@ RULES
     turo: () => `${P.turo} [⭐ Our Turo profile](${C.company.turoUrl})`,
     insurance: () => `**Rentals:** ask about coverage when you book.\n\n**Rent-to-Own:** ${P.rtoInsurance}`,
     rideshare: () => `${P.rideshare} [💬 WhatsApp us](#wa) to ask.`,
-    monthly: () => "We don't offer monthly payment plans. Rent-to-Own payments are **weekly or every two weeks**, as low as **$175/week** depending on the car (most cars have a $300/week minimum). Want me to work out a car for you?",
+    monthly: () => `We don't offer monthly payment plans. Rent-to-Own payments are **weekly or every two weeks**, from **$${C.lowestWeekly()}/week** depending on the car. Want me to work out a car for you?`,
     whyweek: () => "Since there's **no credit check**, the one-week rental shows you can make payments on time. It also lets you get a feel for the car **before** committing. If you notice anything that needs fixing that week, tell us and we'll fix it **before** we sign at MIDFLORIDA.",
     delivery: () => `${P.pickup} Pick-up details are confirmed when you book. Questions? [💬 WhatsApp us](#wa) or [📞 Call us](#call).`,
     travel: () => `🗺️ ${P.travel} ${P.mileage}`,
@@ -382,7 +398,10 @@ RULES
     // ambiguous model ("the Optima") → ask which one
     if (e.cars.length > 1 && (has("rto") || has("price") || has("cash") || has("available") || has("down") || !top)) {
       const cars = e.cars.map(C.byId);
-      res.text = `We have ${cars.length} of those:\n${cars.map((c) => `- **${C.carName(c)}** (${c.color}): ${c.status === "available" ? `available · ${money(c.down, false)} RTO down · ${money(c.value, false)} cash` : "on Rent-to-Own (not available)"}`).join("\n")}\n\nWhich one? (e.g. "the ${cars[0].year} ${cars[0].color.toLowerCase()} one")`;
+      // a hint that actually tells them apart: year, colour, or (same year and colour) the interior
+      const same = cars.every((c) => c.year === cars[0].year && c.color === cars[0].color);
+      const hint = same && cars[0].interior ? `the one with ${cars[0].interior.toLowerCase()} leather` : `the ${cars[0].year} ${cars[0].color.toLowerCase()} one`;
+      res.text = `We have ${cars.length} of those:\n${cars.map((c) => `- **${C.carName(c)}** (${c.color}${c.interior ? `, ${c.interior.toLowerCase()} interior` : ""}): ${c.status === "available" ? `available · ${money(c.down, false)} RTO down · ${money(c.value, false)} cash` : "on Rent-to-Own (not available)"}`).join("\n")}\n\nWhich one? (e.g. "${hint}")`;
       res.cars = cars;
       ctx.candidates = e.cars;
       ctx.pending = ["rto", "cash", "down", "price"].find(has) || null;
