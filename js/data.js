@@ -209,6 +209,7 @@ window.CHURO = {
       FIELDS.forEach((f) => { if (l[f] !== undefined && l[f] !== null && l[f] !== "") c[f] = l[f]; });
       if (l.down === null) c.down = null;
       if (l.minWeekly) c.minWeekly = l.minWeekly; else delete c.minWeekly;
+      if (Array.isArray(l.photos) && l.photos.length) c.photos = l.photos.slice(0, 3);   // uploaded in the portal
       if (!c.photos.length) c.photos = [l.photo || "logo.jpg"];
       c.booked = l.booked || [];
       setPrices(c, l.daily, l.weekly);
