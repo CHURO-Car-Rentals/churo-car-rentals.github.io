@@ -67,7 +67,7 @@ window.CHURO = {
     },
     {
       id: "sorento-2016-sx-awd", year: 2016, make: "Kia", model: "Sorento", trim: "SX AWD", color: "White",
-      type: "SUV", seats: 7, daily: 145, weekly: 550, value: 15991, down: 1200, status: "available",
+      type: "SUV", seats: 7, daily: 150, weekly: 550, value: 17191, down: 1200, status: "available",
       interior: "Black",
       features: ["Top SX trim", "All-wheel drive", "Black leather seats", "Panoramic sunroof", "Memory seating", "Power liftgate", "Apple CarPlay"],
       photos: ["assets/cars/sorento-2016-sx-awd-1.jpg", "assets/cars/sorento-2016-sx-awd-2.jpg", "assets/cars/sorento-2016-sx-awd-3.jpg"],
